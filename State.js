@@ -2,6 +2,11 @@
 function initial() {
     return { workspaces: [], windows: [], gotWorkspaces: false, gotWindows: false }
 }
+// Qt converts QVariantList into an array-like sequence, not a JS Array.
+function isSequence(value) {
+    return value !== null && typeof value === "object"
+        && Number.isSafeInteger(value.length) && value.length >= 0
+}
 function reduce(state, event) {
     const d = event && event.data
     if (!d) return state
@@ -9,13 +14,13 @@ function reduce(state, event) {
     let gotWorkspaces = state.gotWorkspaces, gotWindows = state.gotWindows
     switch (event.type) {
     case "workspaces_changed":
-        if (!Array.isArray(d.workspaces)) return state
-        workspaces = d.workspaces.slice()
+        if (!isSequence(d.workspaces)) return state
+        workspaces = Array.from(d.workspaces)
         gotWorkspaces = true
         break
     case "windows_changed":
-        if (!Array.isArray(d.windows)) return state
-        windows = d.windows.slice()
+        if (!isSequence(d.windows)) return state
+        windows = Array.from(d.windows)
         gotWindows = true
         break
     case "workspace_activated": {
@@ -72,7 +77,7 @@ function resolveOutput(workspaces, screen, outputName) {
 }
 function project(state, screen, exclusive, hideEmpty, options, nativeWindows) {
     const monitor = normalizeOutput(screen)
-    const native = new Map((nativeWindows || []).map(w => [Number(w.hwnd), w]))
+    const native = new Map(Array.from(nativeWindows || [], w => [Number(w.hwnd), w]))
     const rows = state.workspaces.filter(w => !exclusive || normalizeOutput(w.output) === monitor)
     return rows.slice().sort((a,b) => normalizeOutput(a.output).localeCompare(normalizeOutput(b.output)) || a.idx - b.idx)
         .map(w => {
@@ -92,7 +97,7 @@ function project(state, screen, exclusive, hideEmpty, options, nativeWindows) {
                     if (!n || !n.icon) continue
                     seen.add(key)
                     icons.push({source: n.icon})
-                    if (icons.length >= Math.max(1, options.maxIcons || 3)) break
+                    if (options.maxIcons > 0 && icons.length >= options.maxIcons) break
                 }
             }
             const name = String(w.idx)

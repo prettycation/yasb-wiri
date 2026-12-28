@@ -45,7 +45,8 @@ QtObject {
                   "workspaces_changed,windows_changed,workspace_activated,workspace_active_window_changed,workspace_urgency_changed,window_opened_or_changed,window_closed,window_focus_changed,window_urgency_changed"]
         format: "jsonLines"
         encoding: "utf-8"
-        // Retry explicitly: failed interval processes can stop scheduling in YASB dev.
+        // Persistent subscription: YASB schedules another run after exit.
+        interval: 2000
         onReceived: value => {
             root.streamError = ""
             root.state = State.reduce(root.state, value)
@@ -55,14 +56,6 @@ QtObject {
             root.streamError = String(error || stream.errorOutput || "")
             root.reset()
         }
-    }
-
-    readonly property Timer reconnect: Timer {
-        interval: 2000
-        repeat: true
-        running: true
-        triggeredOnStart: true
-        onTriggered: if (!stream.running) stream.run()
     }
 
     readonly property Process action: Process {

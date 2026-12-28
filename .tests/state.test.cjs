@@ -80,3 +80,12 @@ test('friendly monitor names resolve on single output or explicit mapping',()=>{
  assert.equal(resolveOutput(workspaces,'DISPLAY1',''),'display1')
  assert.equal(resolveOutput(workspaces,'unknown',''),'unknown')
 })
+
+test('Qt QVariantList-style snapshot sequences are accepted',()=>{
+ const seq = xs => Object.assign({length:xs.length},xs)
+ let s = reduce(initial(),event('workspaces_changed',{workspaces:seq(workspaces)}))
+ s = reduce(s,event('windows_changed',{windows:seq(windows)}))
+ assert.equal(s.gotWorkspaces&&s.gotWindows,true)
+ assert.equal(s.workspaces.length,4)
+ assert.equal(project(s,A,true,false,options,seq([{hwnd:100,icon:'icon'}]))[0].icons.length,1)
+})
