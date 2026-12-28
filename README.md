@@ -4,8 +4,10 @@ A standalone, event-driven YASB 3 widget addon for the native Windows window
 manager [wiri](https://github.com/jolionlands/wiri). It adapts YASB's existing
 GlazeWM workspace UI to wiri without modifying YASB or running a custom daemon.
 
-**Development preview:** the JavaScript state tests pass locally. Real Windows
-desktop smoke testing is required before calling this a verified release.
+**Development preview:** nine state tests and the Windows desktop smoke test
+[passed on CI](https://github.com/prettycation/yasb-wiri/actions/runs/52281622366)
+with YASB 3 dev-b6b34fb6 and wiri 0.3.1 on Windows Server 2025. This is not yet
+a broadly hardware-tested stable release.
 
 ## Requirements
 
@@ -69,7 +71,12 @@ It installs the upstream YASB 3 dev MSI and wiri 0.3.1, loads the actual QML
 addon on a real desktop, creates a native WinForms window, verifies model
 population/icon, exercises exact-ID activation, disconnect/reconnect and
 collects screenshots plus logs. It uses an instrumented copy of the QML,
-not the distributed widget. A single-display runner is not proof of
+not the distributed widget. The [test evidence](https://github.com/prettycation/yasb-wiri/actions/runs/52281622366/artifacts/18045415405)
+includes actual desktop screenshots showing workspace buttons, native icons and
+workspace switching. Activation is exercised through the QML model method,
+not physical mouse clicks or wheel input. The population assertion checks for
+any managed window with an icon; screenshots also show the WinForms test
+window after reconnection. A single-display virtual runner is not proof of
 physical multi-display behavior; that needs separate hardware testing.
 
 ## Credits and license
