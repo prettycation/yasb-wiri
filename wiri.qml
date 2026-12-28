@@ -26,6 +26,7 @@ Item {
 
         property bool hideEmpty: false
         property bool monitorExclusive: true
+        property string outputName: ""
         property string offlineLabel: "wiri Offline"
         property bool hideIfOffline: true
         property string populatedLabel: ""
@@ -94,6 +95,7 @@ Item {
 
         hideEmpty: root.settings.hideEmpty
         screenName: root.bar.screenName
+        outputName: root.settings.outputName
         monitorExclusive: root.settings.monitorExclusive
         appIcons: ({
             enabledPopulated: root.settings.appIcons.enabledPopulated,

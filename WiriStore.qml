@@ -8,7 +8,8 @@ QtObject {
 
     property var state: State.initial()
     readonly property bool connected: stream.running && state.gotWorkspaces && state.gotWindows
-    readonly property string lastError: actionError || stream.error
+    readonly property string lastError: actionError || streamError
+    property string streamError: ""
     property string actionError: ""
     property var pendingId: null
 
@@ -44,11 +45,24 @@ QtObject {
                   "workspaces_changed,windows_changed,workspace_activated,workspace_active_window_changed,workspace_urgency_changed,window_opened_or_changed,window_closed,window_focus_changed,window_urgency_changed"]
         format: "jsonLines"
         encoding: "utf-8"
-        // Persistent subscription, retry only after disconnect (no polling while connected).
-        interval: 2000
-        onReceived: value => root.state = State.reduce(root.state, value)
+        // Retry explicitly: failed interval processes can stop scheduling in YASB dev.
+        onReceived: value => {
+            root.streamError = ""
+            root.state = State.reduce(root.state, value)
+        }
         onFinished: root.reset()
-        onFailed: root.reset()
+        onFailed: error => {
+            root.streamError = String(error || stream.errorOutput || "")
+            root.reset()
+        }
+    }
+
+    readonly property Timer reconnect: Timer {
+        interval: 2000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: if (!stream.running) stream.run()
     }
 
     readonly property Process action: Process {

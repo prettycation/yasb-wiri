@@ -62,6 +62,14 @@ function normalizeOutput(name) {
     // Qt and Win32 may differ in case or the Win32 \\.\ prefix.
     return String(name || "").replace(/^\\\\\.\\/, "").toLowerCase()
 }
+// YASB can expose a friendly name while wiri uses Win32 device names.
+function resolveOutput(workspaces, screen, outputName) {
+    if (outputName) return normalizeOutput(outputName)
+    const outputs = [...new Set(workspaces.map(w => normalizeOutput(w.output)))]
+    const name = normalizeOutput(screen)
+    if (outputs.includes(name)) return name
+    return outputs.length === 1 ? outputs[0] : name
+}
 function project(state, screen, exclusive, hideEmpty, options, nativeWindows) {
     const monitor = normalizeOutput(screen)
     const native = new Map((nativeWindows || []).map(w => [Number(w.hwnd), w]))

@@ -73,3 +73,10 @@ test('unknown messages ignored, snapshot replaced on reconnect',()=>{
  assert.equal(initial().workspaces.length,0)
  assert.equal(reduce(s,event('workspaces_changed',{workspaces:[]})).workspaces.length,0)
 })
+test('friendly monitor names resolve on single output or explicit mapping',()=>{
+ const {resolveOutput} = context
+ assert.equal(resolveOutput(workspaces.slice(0,2),'HyperVMonitor',''),'display1')
+ assert.equal(resolveOutput(workspaces,'DELL (2)','DISPLAY2'),'display2')
+ assert.equal(resolveOutput(workspaces,'DISPLAY1',''),'display1')
+ assert.equal(resolveOutput(workspaces,'unknown',''),'unknown')
+})

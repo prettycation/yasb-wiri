@@ -51,7 +51,9 @@ There is no additional autostart registration.
   styling, clicks and wheel switching. Uses the exact typed workspace ID via
   `wiri-ctl raw-request`, not an ambiguous monitor-local index.
 - Visual settings are the same as the original GlazeWM workspace widget except
-  for serverUri (not needed) and hideEmpty (added). Enable app icons in
+  for serverUri (not needed), hideEmpty and outputName (added). For a multi-display
+  setup where YASB uses friendly names instead of device names, set outputName
+  to the correct wiri output (e.g. DISPLAY1); single-output setups resolve automatically. Enable app icons in
   `AppIcons` options. Native icon availability depends on YASB's WindowList;
   a window absent from that service still contributes to workspace population.
 - The widget does not manage wiri's lifecycle or edit its config.

@@ -118,7 +118,10 @@ bars:
     $src.Insert($i,$instrumentation) | Set-Content -Encoding utf8 $widget
     & $yasbc start
     $null = Wait-State 'widget loaded and disconnected without wiri' { param($s) -not $s.connected }
-    Start-Process $wm
+    Start-Process $wm -RedirectStandardOutput (Join-Path $artifacts 'wiri-stdout.txt') -RedirectStandardError (Join-Path $artifacts 'wiri-stderr.txt')
+    Start-Sleep -Seconds 3
+    Write-Host "Direct CLI workspace snapshot:"
+    & $ctl workspaces
     $null = Wait-State 'widget connected and received both snapshots' { param($s) $s.connected -and $s.visible -and $s.workspaces.Count -ge 1 }
     $testWindow = Start-Process powershell.exe -ArgumentList "-NoProfile -STA -ExecutionPolicy Bypass -File `"$PSScriptRoot\test-window.ps1`" -Title WiriAddonSmokeWindow" -PassThru
     $state = Wait-State 'real Win32 window caused workspace population and native icon' { param($s) $s.connected -and @($s.workspaces | Where-Object { $_.windowCount -gt 0 -and $_.icons.Count -gt 0 }).Count -gt 0 }
@@ -135,9 +138,10 @@ bars:
     Screenshot 'reconnected'
     Copy-Item $statePath $artifacts
 } finally {
+    if (Test-Path (Join-Path $artifacts "wiri-stderr.txt")) { Get-Content (Join-Path $artifacts "wiri-stderr.txt") -Tail 40 }
     if ($ctl) { & $ctl quit 2>$null; Get-Process wiri -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
     if ($yasbc) { & $yasbc stop --force }
     if ($testWindow) { Stop-Process -Id $testWindow.Id -Force -ErrorAction SilentlyContinue }
-    if (Test-Path (Join-Path $env:YASB_CONFIG_HOME 'yasb.log')) { Copy-Item (Join-Path $env:YASB_CONFIG_HOME 'yasb.log') $artifacts }
+    if (Test-Path (Join-Path $env:YASB_CONFIG_HOME 'yasb.log')) { Copy-Item (Join-Path $env:YASB_CONFIG_HOME 'yasb.log') $artifacts; Get-Content (Join-Path $env:YASB_CONFIG_HOME 'yasb.log') -Tail 40 }
     if (Test-Path $statePath) { Copy-Item $statePath $artifacts -Force }
 }
